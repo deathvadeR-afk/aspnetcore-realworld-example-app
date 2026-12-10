@@ -81,6 +81,23 @@ public class Edit
                 throw new RestException(HttpStatusCode.Forbidden, "article", Constants.FORBIDDEN);
             }
 
+            // a title that is present but only whitespace is rejected, as creation does
+            if (
+                !string.IsNullOrEmpty(message.Model.Article.Title)
+                && string.IsNullOrWhiteSpace(message.Model.Article.Title)
+            )
+            {
+                throw new FluentValidation.ValidationException(
+                    new[]
+                    {
+                        new FluentValidation.Results.ValidationFailure(
+                            "Article.Title",
+                            Constants.BLANK
+                        ),
+                    }
+                );
+            }
+
             article.Description = message.Model.Article.Description ?? article.Description;
             article.Body = message.Model.Article.Body ?? article.Body;
             if (
